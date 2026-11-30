@@ -23,3 +23,7 @@ filter_read,custom_fields_filter/{id},all,per filter ID,field predicate records,
 filtered_apps,app_tag/apps,ios/android/unified,cursor pages,union OR results by identity,offline_tested
 ad_monetization,facets/metrics (bundle mobile_ad_monetization_estimates),unified,per app and country; offset pages up to 200,impressions and cents to USD; covered regions only,live_verified
 ad_rankings,facets/metrics (bundle mobile_ad_monetization and impression share),unified,offset pages up to 250,cents to USD; share fractions; covered regions only,live_verified
+ad_creatives,{os}/ad_intel/creatives,ios/unified verified; android untested,per app; page numbers with 10/50/100 ad units,one row per creative; share fraction; WW rejected,live_verified
+ad_top_creatives,{os}/ad_intel/creatives/top,ios verified; android/unified untested,per country; page numbers with 25/100/250 ad units,creative rows with provider rank,live_verified
+ad_sov,{os}/ad_intel/network_analysis,ios verified; android/unified untested,per app; bare array,sov fraction by network country date,live_verified
+ad_top_apps,{os}/ad_intel/top_apps,ios verified; android/unified untested,per country; page numbers with 25/100/250 apps,provider percent divided by 100,live_verified
