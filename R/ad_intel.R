@@ -45,6 +45,23 @@
   names(out) <- names
   out
 }
+# The share series: [[[period_start, period_end], share], ...]. Older responses
+# and fixtures carry a single date in place of the pair, which leaves date_to NA.
+.st_share_series <- function(x) {
+  rows <- if (is.list(x)) x else list()
+  bound <- function(r, i) {
+    if (length(r) < 2L) {
+      return(NA_character_)
+    }
+    period <- unlist(r[[1]])
+    if (length(period) >= i) .st_chr(period[[i]]) else NA_character_
+  }
+  tibble::tibble(
+    date = .st_response_date(vapply(rows, bound, character(1), i = 1L)),
+    date_to = .st_response_date(vapply(rows, bound, character(1), i = 2L)),
+    share = vapply(rows, function(r) if (length(r) >= 2L) .st_num(r[[2]]) else NA_real_, double(1))
+  )
+}
 .st_ad_units <- function(units, details = FALSE) {
   proto <- .st_creative_ptype()
   if (details) {
@@ -78,9 +95,7 @@
     x$share <- .st_num(u$share)
     x$phashion_group <- .st_chr(u$phashion_group)
     if (details) {
-      dates <- .st_pairs(u$breakdown$date, c("date", "share"))
-      dates$date <- .st_response_date(dates$date)
-      x$share_breakdown <- list(dates)
+      x$share_breakdown <- list(.st_share_series(u$breakdown$date))
       x$dimensions <- list(.st_pairs(u$breakdown$dimensions, c("dimension", "share")))
       x$top_publishers <- list(.st_pairs(u$top_publishers$data, c("publisher_app_id", "share"), .st_id1))
     }
@@ -149,9 +164,10 @@
 #'   `":3"` or `"60:"`.
 #' @param new_creative If TRUE, only creatives first seen within the date range.
 #' @param limit Maximum ad units per app. Every page is retrieved up to this limit.
-#' @param details If TRUE, adds list-columns `share_breakdown` (date, share),
-#'   `dimensions` (dimension, share) and `top_publishers` (publisher_app_id,
-#'   share) for each ad unit.
+#' @param details If TRUE, adds list-columns `share_breakdown` (date, date_to,
+#'   share: one row per period the provider reports, usually a week, with the
+#'   period's first and last day), `dimensions` (dimension, share) and
+#'   `top_publishers` (publisher_app_id, share) for each ad unit.
 #' @return One row per creative asset, with its ad unit's fields repeated:
 #'   app_id, os, countries (the comma-separated scope), ad_unit_id, network,
 #'   ad_type, ad_formats (comma-separated), first_seen, last_seen, share

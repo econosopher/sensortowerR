@@ -63,8 +63,24 @@ test_that("creatives details add breakdown and publisher list-columns", {
   out <- st_creatives("6504948123", "2026-05-01", "2026-10-31", os = "ios", networks = "Youtube", details = TRUE)
   expect_equal(out$share_breakdown[[1]]$date, as.Date(c("2026-05-01", "2026-06-01")))
   expect_equal(out$share_breakdown[[1]]$share, c(0.1, 0.4))
+  expect_true(all(is.na(out$share_breakdown[[1]]$date_to)))
   expect_equal(out$dimensions[[1]], tibble::tibble(dimension = "720x1280", share = 1))
   expect_equal(out$top_publishers[[1]]$publisher_app_id, c("1234567890123", "com.pub"))
+})
+
+test_that("creatives share breakdown reads the provider's period pairs", {
+  local_api(function(path, q, req) {
+    u <- ad_unit("u1", n = 1)
+    u$breakdown$date <- list(
+      list(list("2026-09-01T00:00:00Z", "2026-09-06T00:00:00Z"), 1),
+      list(list("2026-09-07T00:00:00Z", "2026-09-13T00:00:00Z"), 0.234)
+    )
+    list(count = 1, ad_units = list(u))
+  })
+  out <- st_creatives("6504948123", "2026-09-01", "2026-09-30", os = "ios", networks = "Youtube", details = TRUE)
+  expect_equal(out$share_breakdown[[1]], tibble::tibble(
+    date = as.Date(c("2026-09-01", "2026-09-07")), date_to = as.Date(c("2026-09-06", "2026-09-13")), share = c(1, 0.234)
+  ))
 })
 
 test_that("creatives retrieve every page up to the ad unit limit", {
