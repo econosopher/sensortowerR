@@ -15,7 +15,7 @@
     httr2::req_url_path_append("v1", path) |>
     httr2::req_url_query(!!!.st_query(params), .multi = "explode") |>
     httr2::req_headers(Accept = "application/json") |>
-    httr2::req_user_agent("sensortowerR/2.1.0") |>
+    httr2::req_user_agent("sensortowerR/2.1.0.9000") |>
     httr2::req_timeout(30)
   if (method == "GET") {
     req <- req |>
@@ -33,16 +33,36 @@
   req
 }
 .st_perform <- function(req) httr2::req_perform(req)
+# Provider validation titles ({"errors": [{"title": ...}]}) for HTTP 422 only,
+# with the credential and any auth_token query removed and the length bounded.
+.st_error_detail <- function(resp, status, token) {
+  if (!inherits(resp, "httr2_response") || is.na(status) || status != 422L || !length(resp$body)) {
+    return("")
+  }
+  body <- tryCatch(jsonlite::fromJSON(rawToChar(resp$body), simplifyVector = FALSE), error = function(e) NULL)
+  errors <- if (is.list(body) && !is.null(names(body))) body$errors
+  titles <- unlist(lapply(if (is.list(errors)) errors, function(x) if (is.list(x) && is.character(x$title)) x$title[1]))
+  if (!length(titles)) {
+    return("")
+  }
+  text <- paste(unique(titles), collapse = "; ")
+  text <- gsub(token, "<redacted>", text, fixed = TRUE)
+  text <- gsub("auth_token=[^&[:space:]]*", "auth_token=<redacted>", text)
+  text <- sub("[.[:space:]]+$", "", gsub("[[:cntrl:]]+", " ", text))
+  if (nchar(text) > 300L) text <- paste0(substr(text, 1L, 297L), "...")
+  paste0(": ", text)
+}
 .st_get <- function(path, params = list(), auth_token = NULL, method = "GET", body = NULL) {
   req <- .st_request(path, params, auth_token, method, body)
+  token <- .st_token(auth_token)
   resp <- tryCatch(.st_perform(req), error = function(e) {
     response <- e$resp %||% e$response
     status <- if (inherits(response, "httr2_response")) httr2::resp_status(response) else NA_integer_
     # Do not chain raw conditions: curl errors, URLs and response bodies may echo credentials.
-    .st_abort(paste0("Request to ", path, " failed", if (!is.na(status)) paste0(" (HTTP ", status, ")"), "."), "st_http_error", status = status)
+    .st_abort(paste0("Request to ", path, " failed", if (!is.na(status)) paste0(" (HTTP ", status, ")"), .st_error_detail(response, status, token), "."), "st_http_error", status = status)
   })
   status <- httr2::resp_status(resp)
-  if (status >= 400L) .st_abort(paste0("Request to ", path, " failed (HTTP ", status, ")."), "st_http_error", status = status)
+  if (status >= 400L) .st_abort(paste0("Request to ", path, " failed (HTTP ", status, ")", .st_error_detail(resp, status, token), "."), "st_http_error", status = status)
   raw <- resp$body
   if (is.null(raw)) raw <- raw()
   if (!length(raw)) {

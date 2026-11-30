@@ -57,6 +57,7 @@ does not infer identities from names or merge related publishers.
 | Time series and market totals | `st_metrics()`, `st_market_metrics()` |
 | Ranked estimates and store positions | `st_rankings()`, `st_ad_rankings()`, `st_charts()` |
 | Specialist data | `st_retention()`, `st_demographics()`, `st_sessions()`, `st_ratings()`, `st_reviews()`, `st_app_tags()`, `st_ad_monetization()` |
+| Ad intelligence | `st_creatives()`, `st_top_creatives()`, `st_ad_sov()`, `st_ad_top_apps()`, `st_creative_download()` |
 | Filters and reference data | `st_filter()`, `st_filter_create()`, `st_filter_read()`, `st_fields()`, `st_categories()` |
 | Advanced access and utilities | `st_facets()`, `st_parse_url()`, `st_build_url()`, `st_diagnostics()`, `st_cache_info()`, `st_cache_clear()` |
 
@@ -66,6 +67,8 @@ mapped iOS SKUs; `target_os = "unified"` uses provider mappings. Conversions ret
 tags require store IDs; convert first when starting with unified IDs. Ad
 monetization requires unified IDs. Its coverage is a limited set of countries:
 the default total is labeled `covered_regions`, not `WW`.
+Ad intelligence functions need explicit countries (WW is rejected) and
+network names valid for the platform; an invalid network returns the provider's list.
 
 ## Filters and failures
 
