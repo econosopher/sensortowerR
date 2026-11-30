@@ -4,8 +4,10 @@
   * `st_creatives()` returns the Creative Gallery for iOS, Android or unified
     apps: one row per creative asset with its ad unit's network, type, formats,
     first and last seen dates and share of voice, retrieving every page up to
-    `limit` ad units. `details = TRUE` adds daily share, dimension and top
-    publisher list-columns.
+    `limit` ad units. `details = TRUE` adds share-by-period, dimension and top
+    publisher list-columns. Each share period carries its first and last day
+    (`date`, `date_to`); the provider sends them as a pair, which previously
+    parsed to missing dates.
   * `st_top_creatives()` ranks the top creatives for a category, network,
     country and week, month or quarter.
   * `st_ad_sov()` returns each app's share of voice by network, country and

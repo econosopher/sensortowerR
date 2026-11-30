@@ -51,9 +51,10 @@ provider filters. \code{video_durations} takes second ranges such as \code{"10:3
 
 \item{limit}{Maximum ad units per app. Every page is retrieved up to this limit.}
 
-\item{details}{If TRUE, adds list-columns \code{share_breakdown} (date, share),
-\code{dimensions} (dimension, share) and \code{top_publishers} (publisher_app_id,
-share) for each ad unit.}
+\item{details}{If TRUE, adds list-columns \code{share_breakdown} (date, date_to,
+share: one row per period the provider reports, usually a week, with the
+period's first and last day), \code{dimensions} (dimension, share) and
+\code{top_publishers} (publisher_app_id, share) for each ad unit.}
 
 \item{errors}{Abort by default; partial returns explicit error rows and warns.}
 
