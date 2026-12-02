@@ -258,7 +258,7 @@ test_that("a field that is false on some rows and a string on others binds as ch
 
 test_that("iOS and Android publisher apps bind when a shared field differs in type", {
   local_api(function(path, q, req) {
-    if (grepl("^ios", path)) list(apps = list(list(app_id = 1, id = 1)))
+    if (grepl("ios", path)) list(apps = list(list(app_id = 1, id = 1)))
     else list(apps = list(list(app_id = "com.x", id = "com.x")))
   })
   out <- st_publisher_apps(tibble::tibble(publisher_id = c("1", "P"), os = c("ios", "android")))
@@ -268,7 +268,7 @@ test_that("iOS and Android publisher apps bind when a shared field differs in ty
 
 test_that("app metadata binds across batches when a field is false in one and a string in another", {
   local_api(function(path, q, req) {
-    if (grepl("^ios", path)) list(apps = list(list(app_id = "1", rating = 4L, in_app_purchases = FALSE)))
+    if (grepl("ios", path)) list(apps = list(list(app_id = "1", rating = 4L, in_app_purchases = FALSE)))
     else list(apps = list(list(app_id = "com.x", rating = "4.5", in_app_purchases = "$1 - $2")))
   })
   out <- st_app(tibble::tibble(app_id = c("1", "com.x"), os = c("ios", "android")))
