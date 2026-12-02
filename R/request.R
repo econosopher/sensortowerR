@@ -131,16 +131,23 @@ st_cache_clear <- function() {
 # Pages decode independently, so a field that is null on every row of one page
 # arrives as logical NA there and as character (or numeric) on another page.
 # Recast those all-NA logical columns to the type the other pages carry before
-# binding; genuinely conflicting types still error.
+# binding. Some fields also mix types by design (iOS `in_app_purchases` is
+# `false` with no IAP and a price-range string otherwise): an atomic column whose
+# types still cannot combine falls back to character.
 .st_bind_pages <- function(chunks) {
   cols <- unique(unlist(lapply(chunks, names)))
   blank <- function(v) is.logical(v) && all(is.na(v))
   for (col in cols) {
     typed <- Filter(function(x) col %in% names(x) && !blank(x[[col]]), chunks)
     if (!length(typed)) next
-    proto <- vctrs::vec_ptype(typed[[1]][[col]])
+    proto <- tryCatch(vctrs::vec_ptype_common(!!!lapply(typed, `[[`, col)), vctrs_error_incompatible_type = function(e) NULL)
+    if (is.null(proto)) {
+      if (!all(vapply(typed, function(x) is.atomic(x[[col]]), TRUE))) next
+      proto <- character()
+    }
     chunks <- lapply(chunks, function(x) {
-      if (col %in% names(x) && blank(x[[col]])) x[[col]] <- vctrs::vec_init(proto, nrow(x))
+      if (!col %in% names(x)) return(x)
+      x[[col]] <- if (blank(x[[col]])) vctrs::vec_init(proto, nrow(x)) else if (is.character(proto)) as.character(x[[col]]) else x[[col]]
       x
     })
   }

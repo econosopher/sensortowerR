@@ -104,7 +104,7 @@ st_app <- function(data, os = NULL, fields = NULL, target_os = NULL, errors = c(
       if (target != "unified" && target != platform && nrow(x)) {
         col <- if (target == "ios") "itunes_apps" else "android_apps"
         if (!col %in% names(x)) .st_abort("Unified metadata lacks store mappings.", "st_schema_error")
-        x <- purrr::map(x[[col]], function(v) .st_entities(v, target)) |> purrr::list_rbind()
+        x <- purrr::map(x[[col]], function(v) .st_entities(v, target)) |> .st_bind_pages()
       }
       if (!converted && nrow(x) && any(x$app_id != id)) .st_abort("Metadata response contains an unrequested ID.", "st_schema_error")
       if (converted) {
@@ -120,7 +120,7 @@ st_app <- function(data, os = NULL, fields = NULL, target_os = NULL, errors = c(
       }
       x
     }, errors, paste0(path, " [", id, "]"))
-  }) |> purrr::list_rbind()
+  }) |> .st_bind_pages()  # per-OS batches can type the same field differently
   out <- .st_schema(out, .st_app_ptype())
   if (errors == "partial" && !"status" %in% names(out)) {
     out$status <- character()
@@ -167,7 +167,7 @@ st_publisher_apps <- function(data, os = NULL, limit = 10000, errors = c("abort"
       x$publisher_id <- rep(id, nrow(x))
       x
     }, function() tibble::tibble(publisher_id = id, os = platform, app_id = NA_character_, app_name = NA_character_), errors, paste0(path, " [", id, "]"))
-  }) |> purrr::list_rbind()
+  }) |> .st_bind_pages()  # iOS and Android rows type the same fields differently (numeric vs string ids)
   out <- .st_schema(out, tibble::tibble(publisher_id = character(), app_id = character(), os = character(), app_name = character()))
   if (errors == "partial" && !"status" %in% names(out)) {
     out$status <- character()
