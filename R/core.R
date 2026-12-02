@@ -103,7 +103,7 @@ NULL
       if (is.null(v)) NA else if (is.atomic(v) && length(v) == 1L) v else list(v)
     })
     tibble::as_tibble(values)
-  }) |> purrr::list_rbind()
+  }) |> .st_bind_pages()  # JSON null rows arrive as logical NA; type them from the rows that have values
 }
 .st_unwrap <- function(x, envelopes) {
   for (n in envelopes) if (is.list(x) && n %in% names(x)) {

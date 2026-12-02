@@ -230,3 +230,48 @@ test_that("paged results bind when a field is null on every row of one page", {
   expect_type(out$in_app_purchases, "character")
   expect_equal(sum(!is.na(out$in_app_purchases)), 1L)
 })
+
+test_that("records bind when a field is null on some rows of the same page", {
+  local_api(function(path, q, req) {
+    list(apps = lapply(1:8, function(i) {
+      row <- list(app_id = as.character(i), name = "App")
+      row$in_app_purchases <- if (i < 7L) NULL else "$0.99 - $99.99"
+      row
+    }))
+  })
+  out <- st_publisher_apps("pub", os = "ios")
+  expect_equal(nrow(out), 8L)
+  expect_type(out$in_app_purchases, "character")
+  expect_equal(sum(!is.na(out$in_app_purchases)), 2L)
+})
+
+test_that("a field that is false on some rows and a string on others binds as character", {
+  local_api(function(path, q, req) {
+    list(apps = lapply(1:4, function(i) {
+      list(app_id = as.character(i), in_app_purchases = if (i < 3L) FALSE else "$0.99 - $99.99")
+    }))
+  })
+  out <- st_publisher_apps("pub", os = "ios")
+  expect_type(out$in_app_purchases, "character")
+  expect_equal(out$in_app_purchases, c("FALSE", "FALSE", "$0.99 - $99.99", "$0.99 - $99.99"))
+})
+
+test_that("iOS and Android publisher apps bind when a shared field differs in type", {
+  local_api(function(path, q, req) {
+    if (grepl("^ios", path)) list(apps = list(list(app_id = 1, id = 1)))
+    else list(apps = list(list(app_id = "com.x", id = "com.x")))
+  })
+  out <- st_publisher_apps(tibble::tibble(publisher_id = c("1", "P"), os = c("ios", "android")))
+  expect_equal(nrow(out), 2L)
+  expect_type(out$id, "character")
+})
+
+test_that("app metadata binds across batches when a field is false in one and a string in another", {
+  local_api(function(path, q, req) {
+    if (grepl("^ios", path)) list(apps = list(list(app_id = "1", rating = 4L, in_app_purchases = FALSE)))
+    else list(apps = list(list(app_id = "com.x", rating = "4.5", in_app_purchases = "$1 - $2")))
+  })
+  out <- st_app(tibble::tibble(app_id = c("1", "com.x"), os = c("ios", "android")))
+  expect_equal(nrow(out), 2L)
+  expect_type(out$in_app_purchases, "character")
+})
