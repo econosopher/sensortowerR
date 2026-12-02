@@ -214,3 +214,19 @@ test_that("unified sales ranking details retain downloads and per-entity tags", 
   expect_equal(x$aggregate_tags[[1]][["All Time Downloads (WW)"]], "123")
   expect_equal(x$entities[[1]][[1]]$custom_tags[["Game Sub-genre"]], "Shooter")
 })
+
+test_that("paged results bind when a field is null on every row of one page", {
+  local_api(function(path, q, req) {
+    off <- as.integer(q$offset)
+    count <- if (off == 0L) 100L else 1L
+    list(apps = lapply(seq_len(count), function(i) {
+      row <- list(app_id = as.character(off + i), name = "App")
+      row$in_app_purchases <- if (off == 0L) NULL else "$0.99 - $99.99"
+      row
+    }))
+  })
+  out <- st_publisher_apps("pub", os = "ios")
+  expect_equal(nrow(out), 101L)
+  expect_type(out$in_app_purchases, "character")
+  expect_equal(sum(!is.na(out$in_app_purchases)), 1L)
+})

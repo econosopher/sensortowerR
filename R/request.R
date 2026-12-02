@@ -124,6 +124,25 @@ st_cache_clear <- function() {
     offset <- offset + nrow(page)
     if (nrow(page) < n || offset >= limit) break
   }
-  out <- purrr::list_rbind(chunks)
+  out <- .st_bind_pages(chunks)
   dplyr::slice_head(out, n = limit)
+}
+
+# Pages decode independently, so a field that is null on every row of one page
+# arrives as logical NA there and as character (or numeric) on another page.
+# Recast those all-NA logical columns to the type the other pages carry before
+# binding; genuinely conflicting types still error.
+.st_bind_pages <- function(chunks) {
+  cols <- unique(unlist(lapply(chunks, names)))
+  blank <- function(v) is.logical(v) && all(is.na(v))
+  for (col in cols) {
+    typed <- Filter(function(x) col %in% names(x) && !blank(x[[col]]), chunks)
+    if (!length(typed)) next
+    proto <- vctrs::vec_ptype(typed[[1]][[col]])
+    chunks <- lapply(chunks, function(x) {
+      if (col %in% names(x) && blank(x[[col]])) x[[col]] <- vctrs::vec_init(proto, nrow(x))
+      x
+    })
+  }
+  purrr::list_rbind(chunks)
 }
