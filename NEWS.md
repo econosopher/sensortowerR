@@ -1,5 +1,9 @@
 # sensortowerR (development version)
 
+* New `st_app_updates()` returns the version history of iOS and Android apps:
+  one row per version with its date and release notes, plus the store page
+  changes (screenshots, description, icon, events and more) made while it was
+  current.
 * New ad intelligence wrappers:
   * `st_creatives()` returns the Creative Gallery for iOS, Android or unified
     apps: one row per creative asset with its ad unit's network, type, formats,
