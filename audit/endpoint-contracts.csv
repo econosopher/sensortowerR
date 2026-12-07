@@ -27,3 +27,5 @@ ad_creatives,{os}/ad_intel/creatives,ios/unified verified; android untested,per 
 ad_top_creatives,{os}/ad_intel/creatives/top,ios verified; android/unified untested,per country; page numbers with 25/100/250 ad units,creative rows with provider rank,live_verified
 ad_sov,{os}/ad_intel/network_analysis,ios verified; android/unified untested,per app; bare array,sov fraction by network country date,live_verified
 ad_top_apps,{os}/ad_intel/top_apps,ios verified; android/unified untested,per country; page numbers with 25/100/250 apps,provider percent divided by 100,live_verified
+app_versions,{os}/apps/version_history,ios/android,per app and country; full history,one row per dated version entry; WW rejected,live_verified
+app_update_timeline,{os}/app_update/get_app_update_history,ios/android,per app and country; date_limit days back,[date; changed fields] pairs; joined to versions,live_verified
