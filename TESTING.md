@@ -1,6 +1,6 @@
 # Local validation
 
-GitHub Actions is not required or used. Run checks on the machine where the
+Package checks do not use GitHub Actions. Run them on the machine where the
 package is being developed:
 
 ```sh
@@ -15,6 +15,11 @@ pkgload and Pandoc available locally; ordinary checks use no API credentials.
 The same command can run on a local Linux or Windows machine with these
 dependencies. Platform coverage requires checks on each target system; no hosted
 CI subscription is required. No extra environments are provisioned automatically.
+
+The one hosted job is `.github/workflows/test-coverage.yaml`. It runs the offline
+tests under covr on pushes and pull requests to `main` and uploads the result to
+Codecov with the `CODECOV_TOKEN` repository secret. It uses no Sensor Tower token
+and does not replace the local checks.
 
 Run `SENSORTOWER_RUN_LIVE=true Rscript tools/live-audit.R` separately with a token
 available. Live reads are bounded. Filter creation is tested offline only.
