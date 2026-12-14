@@ -54,7 +54,7 @@ does not infer identities from names or merge related publishers.
 |---|---|
 | Find apps and publishers | `st_apps()`, `st_publishers()` |
 | Metadata and ID mapping | `st_app()`, `st_publisher_apps()` |
-| Time series and market totals | `st_metrics()`, `st_market_metrics()` |
+| Time series and market totals | `st_metrics()`, `st_market_metrics()`, `st_store_metrics()` |
 | Ranked estimates and store positions | `st_rankings()`, `st_ad_rankings()`, `st_charts()` |
 | Specialist data | `st_retention()`, `st_demographics()`, `st_sessions()`, `st_ratings()`, `st_reviews()`, `st_app_tags()`, `st_ad_monetization()`, `st_app_updates()` |
 | Ad intelligence | `st_creatives()`, `st_top_creatives()`, `st_ad_sov()`, `st_ad_top_apps()`, `st_creative_download()` |

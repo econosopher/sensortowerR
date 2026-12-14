@@ -187,17 +187,44 @@ st_metrics <- function(data, date_from, date_to, metrics = c("revenue", "downloa
 st_market_metrics <- function(categories, os, date_from, date_to, countries = "WW", granularity = "monthly",
                               metrics = c("revenue", "downloads"), revenue_unit = c("dollars", "cents"),
                               shape = c("long", "wide"), auth_token = NULL) {
+  .st_category_metrics("games_breakdown", categories, os, date_from, date_to, countries, granularity,
+                       metrics, revenue_unit, shape, auth_token)
+}
+
+#' Fetch store category sales totals
+#'
+#' @param categories Store category IDs as character strings.
+#' @param os Platform, either `"ios"` or `"android"`.
+#' @param metrics Metrics to retrieve, `"revenue"` and/or `"downloads"`.
+#' @param revenue_unit Revenue in dollars (USD) or cents.
+#' @param shape Long (default) or wide output.
+#' @inheritParams st_metrics
+#' @return An ungrouped tibble like `st_metrics()`, with `category_id` in
+#'   place of `app_id`. Category IDs are returned as character strings.
+#' @details Uses the Store Summary endpoint to retrieve aggregate estimates by
+#'   category, country and period. iOS totals sum the iPhone and iPad estimates.
+#' @seealso `st_market_metrics()` for the Games Breakdown endpoint.
+#' @export
+st_store_metrics <- function(categories, os, date_from, date_to, countries = "WW", granularity = "monthly",
+                             metrics = c("revenue", "downloads"), revenue_unit = c("dollars", "cents"),
+                             shape = c("long", "wide"), auth_token = NULL) {
+  .st_category_metrics("store_summary", categories, os, date_from, date_to, countries, granularity,
+                       metrics, revenue_unit, shape, auth_token)
+}
+
+.st_category_metrics <- function(endpoint, categories, os, date_from, date_to, countries, granularity,
+                                 metrics, revenue_unit, shape, auth_token) {
   os <- .st_choice(os, c("ios", "android"), "os")
   dates <- .st_dates(date_from, date_to)
   countries <- .st_countries(countries)
   granularity <- .st_granularity(granularity)
   metrics <- .st_names(metrics, c("revenue", "downloads"), "metrics")
-  revenue_unit <- match.arg(revenue_unit)
-  shape <- match.arg(shape)
+  revenue_unit <- match.arg(revenue_unit, c("dollars", "cents"))
+  shape <- match.arg(shape, c("long", "wide"))
   if (!is.character(categories) || anyNA(categories) || any(!nzchar(categories))) .st_abort("`categories` must be character IDs.")
   out <- .st_metric_ptype()
   if (length(categories)) {
-    raw <- .st_records(.st_get(paste0(os, "/games_breakdown"), c(list(categories = unique(categories), countries = countries, date_granularity = granularity), dates), auth_token))
+    raw <- .st_records(.st_get(paste0(os, "/", endpoint), c(list(categories = unique(categories), countries = countries, date_granularity = granularity), dates), auth_token))
     if (nrow(raw)) {
       raw$app_id <- as.character(.st_column(raw, c("ca", "category_id"), TRUE))
       out <- .st_parse_metrics(raw, os, categories, countries, dates, metrics, granularity, revenue_unit)

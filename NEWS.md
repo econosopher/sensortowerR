@@ -1,5 +1,7 @@
 # sensortowerR (development version)
 
+* New `st_store_metrics()` retrieves aggregate download and revenue estimates
+  by store category, country and period for iOS and Android.
 * New `st_app_updates()` returns the version history of iOS and Android apps:
   one row per version with its date and release notes, plus the store page
   changes (screenshots, description, icon, events and more) made while it was
