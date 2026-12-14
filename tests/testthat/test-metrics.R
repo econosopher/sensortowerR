@@ -85,6 +85,40 @@ test_that("market output converts cents and retains categories", {
   expect_equal(unique(out$category_id), "7001")
 })
 
+test_that("iOS store summary combines devices and keeps numeric IDs as text", {
+  local_api(function(path, q, req) {
+    expect_equal(path, "/v1/ios/store_summary")
+    expect_equal(q$categories, "6014,6012")
+    expect_equal(q$countries, "US")
+    expect_equal(q$date_granularity, "monthly")
+    expect_equal(q$start_date, "2026-01-01")
+    expect_equal(q$end_date, "2026-01-31")
+    list(list(ca = 6014, cc = "US", d = "2026-01-01T00:00:00Z",
+              iu = 4, au = 1, ir = 500, ar = 100))
+  })
+  out <- st_store_metrics(c("6014", "6012", "6014"), "ios", "2026-01-01", "2026-01-31", countries = "US")
+  expect_equal(out$category_id, rep("6014", 2))
+  expect_equal(out$date, rep(as.Date("2026-01-01"), 2))
+  expect_equal(out$period, rep("month", 2))
+  expect_equal(out$value, c(6, 5))
+  expect_equal(out$unit, c("USD", "downloads"))
+})
+
+test_that("Android store summary accepts lowercase game and returns wide totals", {
+  local_api(function(path, q, req) {
+    expect_equal(path, "/v1/android/store_summary")
+    expect_equal(q$categories, "game")
+    expect_equal(q$countries, "WW")
+    list(list(ca = "game", cc = "WW", d = "2026-01-01T00:00:00Z", u = 10, r = 150))
+  })
+  out <- st_store_metrics("game", "android", "2026-01-01", "2026-01-31",
+                          revenue_unit = "cents", shape = "wide")
+  expect_equal(out$category_id, "game")
+  expect_equal(out$revenue, 150)
+  expect_equal(out$downloads, 10)
+  expect_equal(out$revenue_unit, "USD_cents")
+})
+
 test_that("multi-row active-user responses preserve all observations", {
   local_api(function(path, q, req) c(usage_rows(date = "2026-01-01"), usage_rows(date = "2026-01-02")))
   out <- metric_call(metrics = "dau")
