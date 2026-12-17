@@ -275,3 +275,12 @@ test_that("app metadata binds across batches when a field is false in one and a 
   expect_equal(nrow(out), 2L)
   expect_type(out$in_app_purchases, "character")
 })
+
+test_that("requests use the loaded package version", {
+  calls <- local_api(function(...) list(data = list()))
+  st_facets(list(bundle = "mobile_store_estimates"))
+  expect_identical(
+    calls$requests[[1]]$options$useragent,
+    paste0("sensortowerR/", getNamespaceVersion("sensortowerR"))
+  )
+})

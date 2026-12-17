@@ -1,4 +1,4 @@
-# sensortowerR 2.1
+# sensortowerR 2.2
 
 Sensor Tower data through ordinary tibble pipelines. Search for apps, retain your
 analysis context, and fetch sales and audiences with one function.
@@ -71,6 +71,30 @@ monetization requires unified IDs. Its coverage is a limited set of countries:
 the default total is labeled `covered_regions`, not `WW`.
 Ad intelligence functions need explicit countries (WW is rejected) and
 network names valid for the platform; an invalid network returns the provider's list.
+
+## Ad revenue
+
+Use unified IDs for ad estimates. This example ranks apps in one country
+and returns the top three apps' monthly ad revenue in USD.
+
+```r
+top_ads <- st_ad_rankings(
+  "ad_revenue", "2026-01-01", "2026-01-31",
+  countries = "US", limit = 3
+)
+
+top_ads |>
+  dplyr::select(app_id, os, rank) |>
+  st_ad_monetization(
+    date_from = "2026-01-01", date_to = "2026-01-31",
+    countries = "US"
+  ) |>
+  dplyr::filter(metric == "est_ad_monetization_revenue")
+```
+
+The default ad total covers the provider's supported regions. Match
+countries and dates when comparing it with app store estimates. This
+release does not estimate purchases through external web stores.
 
 ## Market Size
 

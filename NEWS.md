@@ -1,4 +1,4 @@
-# sensortowerR (development version)
+# sensortowerR 2.2.0
 
 * `st_market_size()` retrieves Market Size revenue, downloads and revenue per
   download through Facets. `st_market_usage()` retrieves time spent by OS.
