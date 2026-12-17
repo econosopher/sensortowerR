@@ -44,9 +44,12 @@ place of \code{app_id}. Category IDs are returned as character strings.
 Fetch store category sales totals
 }
 \details{
-Uses the Store Summary endpoint to retrieve aggregate estimates by
-category, country and period. iOS totals sum the iPhone and iPad estimates.
+Uses the legacy Store Summary endpoint to retrieve aggregate
+estimates by category, country and period. iOS totals sum the iPhone and
+iPad estimates. If the endpoint is unavailable, see \code{\link[=st_market_size]{st_market_size()}}.
+Establish a new baseline before comparing its totals with legacy results
+because coverage can differ.
 }
 \seealso{
-\code{st_market_metrics()} for the Games Breakdown endpoint.
+\code{\link[=st_market_metrics]{st_market_metrics()}} for the legacy Games Breakdown endpoint.
 }

@@ -47,3 +47,45 @@ Long metrics have explicit units and periods. DAU, WAU and MAU use native window
 `granularity` changes sales aggregation only. Missing values are not zero. A
 failed endpoint aborts unless you explicitly request `errors = "partial"`.
 In partial mode, inspect `status`, `error` and `endpoint` before analysis.
+
+## Market Size by category
+
+This example requests daily revenue and downloads for a Sunday to
+Saturday week. Validate the category and date keys before summing.
+A total with a missing measure stays missing.
+
+```{r, eval=FALSE}
+ids <- c("7012", "game_puzzle")
+days <- seq(as.Date("2026-01-04"), as.Date("2026-01-10"), by = "day")
+sales <- st_market_size(
+  min(days), max(days),
+  game_categories = ids, granularity = "daily", shape = "wide"
+)
+
+expected <- tidyr::expand_grid(app_game_category = ids, date = days)
+keys <- c("app_game_category", "date")
+stopifnot(
+  nrow(sales) == nrow(expected),
+  nrow(anti_join(expected, sales, by = keys)) == 0L
+)
+
+sales |>
+  summarise(
+    sales_usd = sum(revenue),
+    installs = sum(downloads),
+    .by = c(source, country, app_game_category)
+  ) |>
+  mutate(rpd = if_else(installs > 0, sales_usd / installs, NA_real_))
+```
+
+Use the same Market Size filters for every comparison period. The legacy
+category routes can yield different totals. For usage, keep the OS
+explicit and retain the provider's time measures.
+
+```{r, eval=FALSE}
+st_market_usage(
+  "2026-01-01", "2026-03-31", os = "ios",
+  breakdown = "game_genre", countries = "US"
+) |>
+  filter(metric == "total_time_spent")
+```

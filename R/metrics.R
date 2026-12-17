@@ -183,6 +183,10 @@ st_metrics <- function(data, date_from, date_to, metrics = c("revenue", "downloa
 #' @param categories Game category IDs, as character strings.
 #' @inheritParams st_metrics
 #' @return A tibble like st_metrics(), with category_id instead of app_id.
+#' @details Uses the legacy Games Breakdown endpoint, which may be unavailable.
+#'   For market totals, see [st_market_size()]. Establish a new baseline before
+#'   comparing its totals with legacy results because coverage can differ.
+#' @seealso [st_store_metrics()] for the legacy Store Summary endpoint.
 #' @export
 st_market_metrics <- function(categories, os, date_from, date_to, countries = "WW", granularity = "monthly",
                               metrics = c("revenue", "downloads"), revenue_unit = c("dollars", "cents"),
@@ -201,9 +205,12 @@ st_market_metrics <- function(categories, os, date_from, date_to, countries = "W
 #' @inheritParams st_metrics
 #' @return An ungrouped tibble like `st_metrics()`, with `category_id` in
 #'   place of `app_id`. Category IDs are returned as character strings.
-#' @details Uses the Store Summary endpoint to retrieve aggregate estimates by
-#'   category, country and period. iOS totals sum the iPhone and iPad estimates.
-#' @seealso `st_market_metrics()` for the Games Breakdown endpoint.
+#' @details Uses the legacy Store Summary endpoint to retrieve aggregate
+#'   estimates by category, country and period. iOS totals sum the iPhone and
+#'   iPad estimates. If the endpoint is unavailable, see [st_market_size()].
+#'   Establish a new baseline before comparing its totals with legacy results
+#'   because coverage can differ.
+#' @seealso [st_market_metrics()] for the legacy Games Breakdown endpoint.
 #' @export
 st_store_metrics <- function(categories, os, date_from, date_to, countries = "WW", granularity = "monthly",
                              metrics = c("revenue", "downloads"), revenue_unit = c("dollars", "cents"),
@@ -224,7 +231,13 @@ st_store_metrics <- function(categories, os, date_from, date_to, countries = "WW
   if (!is.character(categories) || anyNA(categories) || any(!nzchar(categories))) .st_abort("`categories` must be character IDs.")
   out <- .st_metric_ptype()
   if (length(categories)) {
-    raw <- .st_records(.st_get(paste0(os, "/", endpoint), c(list(categories = unique(categories), countries = countries, date_granularity = granularity), dates), auth_token))
+    path <- paste(os, endpoint, sep = "/")
+    params <- c(list(categories = unique(categories), countries = countries, date_granularity = granularity), dates)
+    endpoint_name <- if (endpoint == "games_breakdown") "Games Breakdown" else "Store Summary"
+    raw <- .st_records(.st_get(path, params, auth_token, not_found = paste0(
+      "The legacy ", endpoint_name, " endpoint may be unavailable. Use st_market_size() for market totals ",
+      "and establish a new baseline because coverage can differ."
+    )))
     if (nrow(raw)) {
       raw$app_id <- as.character(.st_column(raw, c("ca", "category_id"), TRUE))
       out <- .st_parse_metrics(raw, os, categories, countries, dates, metrics, granularity, revenue_unit)

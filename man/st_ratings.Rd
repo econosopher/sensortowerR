@@ -69,3 +69,9 @@ use stars and provider percentages use provider_percentage.
 \description{
 Fetch rating and review metrics
 }
+\details{
+Both functions retrieve estimates through Facets.
+}
+\seealso{
+\code{\link[=st_facets]{st_facets()}} for low-level access to Facets.
+}

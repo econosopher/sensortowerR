@@ -42,3 +42,11 @@ A tibble like st_metrics(), with category_id instead of app_id.
 \description{
 Fetch market sales totals
 }
+\details{
+Uses the legacy Games Breakdown endpoint, which may be unavailable.
+For market totals, see \code{\link[=st_market_size]{st_market_size()}}. Establish a new baseline before
+comparing its totals with legacy results because coverage can differ.
+}
+\seealso{
+\code{\link[=st_store_metrics]{st_store_metrics()}} for the legacy Store Summary endpoint.
+}

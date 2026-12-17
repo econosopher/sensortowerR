@@ -9,7 +9,10 @@ sales_rankings,{os}/sales_report_estimates_comparison_attributes,ios/android/uni
 active_rankings,{os}/top_and_trending/active_users,ios/android/unified,offset pages,native ranking period,live_verified
 publisher_rankings,{os}/top_and_trending/publishers,ios/android/unified,offset pages up to 10,explicit sales measure,live_verified
 charts,{os}/ranking,ios/android,provider bounded chart,positions rather than sales estimates,live_verified
-market,{os}/games_breakdown,ios/android,category request,cents to USD,live_verified
+market,{os}/games_breakdown,ios/android,legacy category request,cents to USD,unavailable_HTTP_404
+store_summary,{os}/store_summary,ios/android,legacy category request,cents to USD,unavailable_HTTP_404
+market_size,facets/metrics,iphone/ipad/android,mobile_store_estimates by dimension and date,USD or cents and downloads and RPD,live_verified
+market_usage,facets/metrics,ios/android,mobile_usage_estimates by dimension and date,provider-native time fields,live_verified
 retention_facets,facets/metrics,ios/android/unified,per app and country,horizon fractions,live_verified
 retention_legacy,{os}/usage/retention,ios/android,per app and country,legacy corrected retention curves,unavailable_HTTP_404
 demographics,{os}/usage/demographics,ios/android,per app and country,shares and ages with age bands,live_verified

@@ -27,7 +27,7 @@ character ID vector. User columns are retained; collisions get \code{.input}.}
 
 \item{countries}{Country codes, or WW alone. Defaults to WW.}
 
-\item{method}{facets (default) or legacy. Legacy requires store IDs.}
+\item{method}{\code{"facets"} (default) or \code{"legacy"}. Legacy requires store IDs.}
 
 \item{bundle}{retention_daily, retention_weekly or retention_monthly.}
 
@@ -43,4 +43,11 @@ curves include horizon (days since install). Retention units are fractions.
 }
 \description{
 Fetch retention curves
+}
+\details{
+Sensor Tower announced removal of the legacy retention endpoint for
+April 2026. Use the default \code{method = "facets"} for current retention data.
+}
+\seealso{
+\code{\link[=st_facets]{st_facets()}} for low-level access to Facets.
 }
