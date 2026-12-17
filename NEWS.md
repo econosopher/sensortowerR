@@ -7,6 +7,13 @@
   `st_market_metrics()` now explain how to migrate on HTTP 404. Historical
   coverage can differ, so the package never substitutes Market Size.
   Legacy retention errors also point to the default Facets method.
+* `st_app_metadata()` retrieves batches of app records by ID. Mixed field
+  types and fields missing from an entire page now survive row binding.
+* `st_unified_breakdown()` reports sales or weekly active users by platform.
+  Revenue is in USD cents. Missing components stay missing.
+* `st_rankings(details = TRUE)` retains source downloads and nested tags for
+  unified app sales. The new argument follows `auth_token` to preserve
+  positional calls from 2.1.0.
 * New `st_app_updates()` returns the version history of iOS and Android apps:
   one row per version with its date and release notes, plus the store page
   changes (screenshots, description, icon, events and more) made while it was

@@ -284,3 +284,15 @@ test_that("requests use the loaded package version", {
     paste0("sensortowerR/", getNamespaceVersion("sensortowerR"))
   )
 })
+
+test_that("rankings preserve the 2.1.0 positional token argument", {
+  local_api(function(path, q, req) {
+    expect_identical(q$auth_token, "positional-token")
+    list(list(app_id = "a", units_absolute = 3))
+  })
+  out <- st_rankings(
+    "downloads", "ios", "2026-01-01", "2026-01-31", "US", "monthly",
+    "app", "0", "absolute", 100, NULL, NULL, "positional-token"
+  )
+  expect_equal(out$value, 3)
+})

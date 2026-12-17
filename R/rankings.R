@@ -21,7 +21,7 @@
 #' @export
 st_rankings <- function(measure, os, date_from, date_to, countries = "WW", granularity = "monthly",
                         entity = c("app", "publisher"), category = "0", comparison = c("absolute", "delta", "transformed_delta"),
-                        limit = 100, filter = NULL, tags = NULL, details = FALSE, auth_token = NULL) {
+                        limit = 100, filter = NULL, tags = NULL, auth_token = NULL, details = FALSE) {
   measure <- .st_choice(measure, c("revenue", "downloads", "dau", "wau", "mau"), "measure")
   entity <- match.arg(entity)
   comparison <- match.arg(comparison)
