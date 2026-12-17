@@ -1,7 +1,12 @@
 # sensortowerR (development version)
 
-* New `st_store_metrics()` retrieves aggregate download and revenue estimates
-  by store category, country and period for iOS and Android.
+* `st_market_size()` retrieves Market Size revenue, downloads and revenue per
+  download through Facets. `st_market_usage()` retrieves time spent by OS.
+  Both return ungrouped tibbles in long or wide form.
+* `st_store_metrics()` accesses legacy Store Summary. It and
+  `st_market_metrics()` now explain how to migrate on HTTP 404. Historical
+  coverage can differ, so the package never substitutes Market Size.
+  Legacy retention errors also point to the default Facets method.
 * New `st_app_updates()` returns the version history of iOS and Android apps:
   one row per version with its date and release notes, plus the store page
   changes (screenshots, description, icon, events and more) made while it was

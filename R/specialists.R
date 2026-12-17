@@ -69,11 +69,14 @@ st_facets <- function(params, auth_token = NULL) {
 }
 #' Fetch retention curves
 #' @inheritParams st_metrics
-#' @param method facets (default) or legacy. Legacy requires store IDs.
+#' @param method `"facets"` (default) or `"legacy"`. Legacy requires store IDs.
 #' @param bundle retention_daily, retention_weekly or retention_monthly.
 #' @param granularity Legacy aggregation: all_time or quarterly.
 #' @return A long tibble. Facets metrics retain provider horizon names; legacy
 #'   curves include horizon (days since install). Retention units are fractions.
+#' @details Sensor Tower announced removal of the legacy retention endpoint for
+#'   April 2026. Use the default `method = "facets"` for current retention data.
+#' @seealso [st_facets()] for low-level access to Facets.
 #' @export
 st_retention <- function(data, date_from, date_to, os = NULL, countries = "WW", method = c("facets", "legacy"),
                          bundle = c("retention_daily", "retention_weekly", "retention_monthly"), granularity = "quarterly",
@@ -101,7 +104,12 @@ st_retention <- function(data, date_from, date_to, os = NULL, countries = "WW", 
         x$period <- ifelse(grepl("_d", x$metric), "day", ifelse(grepl("_w", x$metric), "week", "month"))
         return(x)
       }
-      raw <- .st_get(paste0(platform, "/usage/retention"), c(list(app_ids = id, country = country, date_granularity = granularity), dates), auth_token)
+      raw <- .st_get(
+        paste0(platform, "/usage/retention"),
+        c(list(app_ids = id, country = country, date_granularity = granularity), dates),
+        auth_token,
+        not_found = 'The legacy retention endpoint may be unavailable. Use st_retention(method = "facets").'
+      )
       if (is.list(raw) && is.null(names(raw)) && length(raw) == 1L && "app_data" %in% names(raw[[1]])) raw <- raw[[1]]
       x <- .st_records(raw, "app_data")
       if (!nrow(x)) {
@@ -202,6 +210,8 @@ st_sessions <- function(data, date_from, date_to, os = NULL, countries = "WW", g
 #' @param rating_filters Optional star ratings (1 through 5).
 #' @return A long tibble retaining breakdown columns. Counts use count, averages
 #'   use stars and provider percentages use provider_percentage.
+#' @details Both functions retrieve estimates through Facets.
+#' @seealso [st_facets()] for low-level access to Facets.
 #' @export
 st_ratings <- function(data, date_from, date_to, os = NULL, countries = "WW", granularity = "daily",
                        bundle = c("ratings_incremental", "ratings_cumulative"), breakdown = c("app_id", "date"),

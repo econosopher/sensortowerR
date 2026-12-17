@@ -1,4 +1,36 @@
-# Migrating every v1.x export to 2.0
+# Migrating to Market Size
+
+The legacy Games Breakdown and Store Summary routes returned HTTP 404 in
+December 2026 checks. Sensor Tower [announced a report replacement](https://sensortower.com/blog/platform-updates-summer-2025).
+An API shutdown date has not been confirmed. Existing functions still
+call their original endpoints. No request silently changes sources.
+
+| Previous call or field | Market Size equivalent |
+| --- | --- |
+| `st_game_summary()` or `st_market_metrics()` | `st_market_size(game_categories = ids, ...)` |
+| `st_store_metrics()` | `st_market_size(breakdown = "app_primary_category", categories = ids, ...)` |
+| iOS or Android sales | `devices = c("iphone", "ipad")` or `devices = "android"` |
+| Time spent | `st_market_usage(os = "ios", ...)` or `st_market_usage(os = "android", ...)` |
+| `category_id` | The selected dimension, such as `app_game_category` |
+| Raw response fields | `st_facets()` with `mobile_store_estimates` or `mobile_usage_estimates` |
+
+A category filter restricts the population. A breakdown chooses what
+identifies each row. Use `st_categories()` to check store IDs, and keep
+unified category IDs separate from store IDs. Multi-device totals
+describe the selected devices together. Never infer device shares from
+the combined result. Unclassified groups can appear as missing labels.
+
+Check the country, device scope, period starts and expected categories
+for every comparison. Retrieve historical periods again with the same
+arguments and record the source change. Keep missing values missing.
+For a custom week use daily data, verify each day, and sum only additive
+metrics. Compute revenue per download from the resulting totals.
+
+Ratings and reviews already use Facets. Use the default `st_retention()`
+for retention. Explicit legacy retention still targets the old route,
+which returned HTTP 404 during verification.
+
+## Migrating every v1.x export to 2.0
 
 This is a clean break. No deprecated wrappers or defunct aliases remain.
 The inventory covers all 73 exports in installed v1.0.1. Input tables carry
@@ -62,7 +94,7 @@ breakdowns and provider options through named parameters.
 | `st_filter_by_monetization` | `st_filter() then st_filter_create()` |  |
 | `st_filter_by_publisher` | `st_filter() then st_filter_create()` |  |
 | `st_filter_by_sdk` | `st_filter() then st_filter_create()` |  |
-| `st_game_summary` | `st_market_metrics()` |  |
+| `st_game_summary` | `st_market_size()` | Use `game_categories` and the game category breakdown. |
 | `st_generate_example_filter_ids` | `Local st_filter() objects; no generated placeholder IDs` |  |
 | `st_get_app_names` | `st_app()` | Use st_app(fields = "app_name") to join metadata. |
 | `st_get_filter_collection` | `Local st_filter() objects; no generated placeholder IDs` |  |
@@ -70,7 +102,7 @@ breakdowns and provider options through named parameters.
 | `st_get_unified_mapping` | `st_app(target_os = ...)` | All regional mappings remain visible; no name-based matching. |
 | `st_gt_dashboard` | `Report recipes (dplyr, ggplot2, scales, gt)` |  |
 | `st_is_valid_filter_id` | `st_filter(filter_id = ...)` |  |
-| `st_market_metrics` | `st_market_metrics()` |  |
+| `st_market_metrics` | `st_market_size()` | Rebuild both periods using the new series. |
 | `st_metrics` | `st_metrics()` |  |
 | `st_parse_web_url` | `st_parse_url()` |  |
 | `st_publisher_apps` | `st_publisher_apps()` |  |

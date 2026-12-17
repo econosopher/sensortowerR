@@ -52,17 +52,21 @@
   if (nchar(text) > 300L) text <- paste0(substr(text, 1L, 297L), "...")
   paste0(": ", text)
 }
-.st_get <- function(path, params = list(), auth_token = NULL, method = "GET", body = NULL) {
+.st_get <- function(path, params = list(), auth_token = NULL, method = "GET", body = NULL, not_found = NULL) {
   req <- .st_request(path, params, auth_token, method, body)
   token <- .st_token(auth_token)
-  resp <- tryCatch(.st_perform(req), error = function(e) {
-    response <- e$resp %||% e$response
+  abort_request <- function(response) {
     status <- if (inherits(response, "httr2_response")) httr2::resp_status(response) else NA_integer_
     # Do not chain raw conditions: curl errors, URLs and response bodies may echo credentials.
-    .st_abort(paste0("Request to ", path, " failed", if (!is.na(status)) paste0(" (HTTP ", status, ")"), .st_error_detail(response, status, token), "."), "st_http_error", status = status)
-  })
+    .st_abort(paste0(
+      "Request to ", path, " failed", if (!is.na(status)) paste0(" (HTTP ", status, ")"),
+      .st_error_detail(response, status, token), ".",
+      if (isTRUE(status == 404L) && !is.null(not_found)) paste0(" ", not_found)
+    ), "st_http_error", status = status)
+  }
+  resp <- tryCatch(.st_perform(req), error = function(e) abort_request(e$resp %||% e$response))
   status <- httr2::resp_status(resp)
-  if (status >= 400L) .st_abort(paste0("Request to ", path, " failed (HTTP ", status, ")", .st_error_detail(resp, status, token), "."), "st_http_error", status = status)
+  if (status >= 400L) abort_request(resp)
   raw <- resp$body
   if (is.null(raw)) raw <- raw()
   if (!length(raw)) {

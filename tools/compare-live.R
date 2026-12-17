@@ -26,6 +26,17 @@ compare_live <- function(family, out, receipts) {
     equal(out$value,raw[[field]][match(ids,as.character(raw[[key]]))]/divisor)
   } else if (family=="charts") {
     stopifnot(identical(as.character(out$app_id),as.character(raw$ranking[seq_len(nrow(out))])))
+  } else if (family %in% c("market_size", "market_usage")) {
+    data <- raw$data
+    stopifnot(nrow(out) == nrow(data) * if (family == "market_size") 3L else 2L)
+    for (i in seq_len(nrow(out))) {
+      j <- which(as.character(data$app_game_category) == out$app_game_category[i] &
+                   as.Date(data$date) == out$date[i])
+      field <- paste0("est_mobile_", out$metric[i])
+      if (length(j) != 1L || !field %in% names(data)) stop("Missing Market Size observation")
+      scale <- if (out$metric[i] %in% c("revenue", "rpd")) 100 else 1
+      equal(out$value[i], data[[field]][j] / scale)
+    }
   } else if (family=="market") {
     for(i in seq_len(nrow(out))) {
       j <- which(as.character(raw$ca)==out$category_id[i] & raw$cc==out$country[i] & as.Date(raw$d)==out$date[i])

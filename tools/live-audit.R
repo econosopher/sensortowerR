@@ -42,7 +42,7 @@ run <- function(family, fun, compare = NULL) {
   result$value
 }
 if (!nzchar(Sys.getenv("SENSORTOWER_AUTH_TOKEN"))) {
-  families <- c("discovery", "metadata", "publisher_discovery", "publisher_apps", "sales", "active_users", "rankings", "charts", "market",
+  families <- c("discovery", "metadata", "publisher_discovery", "publisher_apps", "sales", "active_users", "rankings", "charts", "market_size", "market_usage",
     "retention_facets", "retention_legacy", "demographics", "sessions", "ratings", "reviews", "tags", "fields")
   utils::write.csv(data.frame(family = families, status = "unavailable", rows = 0L, requests = 0L, detail = "No configured token"), "audit/live-audit.csv", row.names = FALSE)
   quit(status = 0)
@@ -75,7 +75,13 @@ invisible(testthat::with_mocked_bindings({
   run("active_users", function() st_metrics(selected,"2026-08-01","2026-08-31",metrics=c("dau","wau","mau"),countries="US"))
   run("rankings", function() st_rankings("downloads","ios","2026-08-01","2026-08-31",countries="US",category="6014",limit=2))
   run("charts", function() st_charts("ios","6014","topfreeapplications","2026-08-01",countries="US",limit=2))
-  run("market", function() st_market_metrics("7001","ios","2026-08-01","2026-08-02",countries="US",granularity="daily"))
+  run("market_size", function() st_market_size(
+    "2026-08-01", "2026-08-02", game_categories = c("7012", "game_puzzle"),
+    granularity = "daily", metrics = c("revenue", "downloads", "rpd")
+  ))
+  run("market_usage", function() st_market_usage(
+    "2026-08-01", "2026-08-31", os = "ios", game_categories = "7012", countries = "US"
+  ))
   run("retention_facets", function() st_retention(selected,"2026-08-01","2026-08-31",countries="US"))
   store <- tibble::tibble(app_id="529479190",os="ios")
   run("retention_legacy", function() st_retention(store,"2026-04-01","2026-06-30",countries="US",method="legacy"))
