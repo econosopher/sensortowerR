@@ -1,3 +1,23 @@
+# CRAN readiness for 2.2.0
+
+The release archive was built from `7fd1b75` with R 4.6.2 on Ubuntu
+24.04.4 arm64. All checks below used the same archive on 2026-12-17.
+The [submission receipt](CRAN-SUBMISSION.md) records the checksum and
+the comparison with CRAN's copy.
+
+| Environment | Check options | Errors | Warnings | Notes |
+| --- | --- | --- | --- | --- |
+| Ubuntu arm64, R 4.6.2 | `--as-cran --no-manual` | 0 | 0 | 0 |
+| Ubuntu arm64, R-devel r91103 | `--as-cran --no-manual` | 0 | 0 | 0 |
+| macOS arm64, R 4.2.2 | `--no-manual` | 0 | 0 | 0 |
+
+All 89 offline tests passed with 631 assertions and no skips. The
+regression suite covers positional authentication in `st_rankings()`.
+The CRAN index listed no reverse dependencies, including optional ones.
+All 13 CRAN checks for 2.1.0 showed OK before submission.
+
+---
+
 # CRAN readiness: 2.1.0 update
 
 2.1.0 adds st_ad_monetization() and st_ad_rankings(), the st_rankings() `tags` argument, and fixes st_filter_create() for

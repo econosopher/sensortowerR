@@ -196,3 +196,16 @@ test_that("nested and boolean values cannot become market observations", {
   local_api(function(...) list(data = list(market_row(revenue = TRUE))))
   expect_error(market_call(), class = "st_schema_error")
 })
+
+test_that("primary store IDs are checked and undated observations fail", {
+  row <- list(
+    app_primary_category = "6014", date = "2026-01-01",
+    est_mobile_downloads = 100, est_mobile_revenue = 500
+  )
+  local_api(function(...) list(data = list(row)))
+  query <- function(ids) market_call(breakdown = "app_primary_category", categories = ids)
+  expect_identical(unique(query("6014")$app_primary_category), "6014")
+  expect_error(query("game"), class = "st_schema_error")
+  row$date <- NA_character_
+  expect_error(query("6014"), "missing date", class = "st_schema_error")
+})
