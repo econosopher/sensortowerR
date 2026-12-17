@@ -1,5 +1,22 @@
 # CRAN submission receipt
 
+The CRAN submission form accepted sensortowerR 2.2.0 on 2026-12-17 at
+14:23 UTC. The maintainer confirmed the submission and CRAN issued its
+upload receipt at 14:24 UTC. This updates 2.1.0 with the same maintainer
+and MIT license.
+
+At 14:25 UTC the archive retrieved from CRAN's incoming/pretest directory
+matched the checked archive byte for byte. The 80,778-byte file was built
+from commit `7fd1b75511034481057ce9965e59852f2e584535`. Its SHA-256 is
+`e87a0e9113dadb7fa371957cf07c2e5c10cb8f3e344bbf3afb592e59c5b48124`.
+
+CRAN review and publication were pending at the time of this receipt.
+See the [release checks](CRAN-READINESS.md) for the test environments.
+
+---
+
+# Previous receipt for 2.1.0
+
 sensortowerR 2.1.0 was submitted on 2026-11-16 at 11:07 UTC as an update to existing CRAN version 2.0.0, on
 Phillip's explicit instruction. The maintainer and license are unchanged.
 
